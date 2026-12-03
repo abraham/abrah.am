@@ -46,7 +46,7 @@
     "@astrojs/check": "0.9.12",
     "@eslint/js": "^10.0.1",
     "@lhci/cli": "^0.16.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/sanitize-html": "2.16.2",
     "astro": "7.4.13",
     "concurrently": "10.0.7",
