@@ -148,8 +148,21 @@ export const projects: Project[] = [
   },
   {
     name: 'mastodon_dart',
-    github: 'abraham/mastodon_dart',
+    description: 'Dart client for the Mastodon API',
+    github: 'abraham/fediverse_dart',
     pub: { name: 'mastodon' },
+  },
+  {
+    name: 'loops_dart',
+    description: 'Dart client for the Loops API',
+    github: 'abraham/fediverse_dart',
+    pub: { name: 'loops' },
+  },
+  {
+    name: 'pixelfed_dart',
+    description: 'Dart client for the Pixelfed API',
+    github: 'abraham/fediverse_dart',
+    pub: { name: 'pixelfed' },
   },
   {
     name: 'embedded_photo_picker',
