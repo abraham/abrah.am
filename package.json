@@ -48,7 +48,7 @@
     "@lhci/cli": "^0.18.0",
     "@types/node": "26.6.12",
     "@types/sanitize-html": "2.16.2",
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "concurrently": "10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
