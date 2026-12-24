@@ -67,6 +67,34 @@ export const projects: Project[] = [
     url: 'https://factorio.blue/',
   },
   {
+    name: 'Petite Ink',
+    url: 'https://petite.ink/',
+    github: 'abraham/petite-ink',
+  },
+  {
+    name: 'Lorehouse',
+    github: 'abraham/lorehouse',
+  },
+  {
+    name: 'davd',
+    github: 'abraham/davd',
+  },
+  {
+    name: 'Right Meow',
+    url: 'https://right-meow.app/',
+    github: 'abraham/right-meow',
+  },
+  {
+    name: 'Morsel',
+    url: 'https://morsel.fyi/',
+    github: 'abraham/morsel',
+  },
+  {
+    name: 'Teleporter',
+    description: 'Install and update Android apps over USB with Advanced Protection on',
+    github: 'abraham/teleporter',
+  },
+  {
     name: 'modern.css',
     url: 'https://modern.ink/',
     github: 'abraham/modern.css',
