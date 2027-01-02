@@ -2,6 +2,7 @@ import type { Project } from '../../data/projects.ts';
 import { fetchGitHubRepo, type GitHubRepoCard } from './github.ts';
 import { fetchNpmPackage, type NpmPackageCard } from './npm.ts';
 import { fetchPubPackage, type PubPackageCard } from './pub.ts';
+import type { RankingSignals } from './ranking.ts';
 
 export interface ProjectLink {
   kind: 'website' | 'playStore' | 'marketplace' | 'github' | 'npm' | 'pub' | 'youtube';
@@ -26,13 +27,26 @@ export interface ProjectCard {
   fallback: boolean;
 }
 
-export async function fetchProject(project: Project): Promise<ProjectCard> {
+export async function fetchProject(project: Project): Promise<{ card: ProjectCard; signals: RankingSignals }> {
   const [repo, pkg, pub] = await Promise.all([
     project.github ? fetchGitHubRepo(project.github) : undefined,
     project.npm ? fetchNpmPackage(project.npm) : undefined,
     project.pub ? fetchPubPackage(project.pub) : undefined,
   ]);
-  return combineProject(project, repo, pkg, pub);
+  const card = combineProject(project, repo, pkg, pub);
+  return {
+    card,
+    signals: {
+      updated: repo?.signals?.updated ?? pub?.published ?? project.updated,
+      codeBytes: repo?.signals?.codeBytes,
+      hasSite: Boolean(project.url || project.playStore || project.marketplace),
+      hasPackage: Boolean(project.npm || project.pub),
+      stars: repo?.signals?.stars ?? 0,
+      forks: repo?.signals?.forks ?? 0,
+      likes: pub?.likes ?? 0,
+      retired: card.archived || card.deprecated,
+    },
+  };
 }
 
 /** Merges a project's sources; local data wins, then GitHub, then npm, then pub.dev. */

@@ -2,6 +2,7 @@ import { projects as projectSources } from '../../data/projects.ts';
 import { contentHash } from '../content-hash.ts';
 import { fetchMastodonPosts, type MastodonPosts } from './mastodon.ts';
 import { fetchProject, type ProjectCard } from './projects.ts';
+import { rankProjects } from './ranking.ts';
 
 export interface SiteData {
   projects: ProjectCard[];
@@ -21,7 +22,8 @@ export function fetchSiteData(): Promise<SiteData> {
 }
 
 async function load(): Promise<SiteData> {
-  const [projects, mastodon] = await Promise.all([Promise.all(projectSources.map(fetchProject)), fetchMastodonPosts()]);
+  const [entries, mastodon] = await Promise.all([Promise.all(projectSources.map(fetchProject)), fetchMastodonPosts()]);
+  const projects = rankProjects(entries, new Date()).map((entry) => entry.card);
   const degraded = projects.some((project) => project.fallback) || mastodon.fallback;
 
   return {
