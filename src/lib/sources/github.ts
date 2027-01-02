@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { fetchJson } from './fetch-json.ts';
 
 export interface GitHubRepoCard {
@@ -59,6 +60,27 @@ async function fetchLastUpdate(get: Get): Promise<string | undefined> {
 
 const repos = new Map<string, Promise<GitHubRepoCard>>();
 
+let cliToken: string | undefined;
+
+/**
+ * Locally, falls back to the GitHub CLI's login, because the 60 requests an hour allowed without a
+ * token can't cover every repo.
+ */
+function githubToken(): string | undefined {
+  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
+  if (cliToken === undefined) {
+    try {
+      cliToken = execFileSync('gh', ['auth', 'token'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }).trim();
+    } catch {
+      cliToken = '';
+    }
+  }
+  return cliToken || undefined;
+}
+
 /**
  * Fetches each repo once, even when several projects share it.
  * @param owner `owner/repo`
@@ -70,7 +92,7 @@ export function fetchGitHubRepo(owner: string): Promise<GitHubRepoCard> {
 }
 
 async function loadGitHubRepo(owner: string): Promise<GitHubRepoCard> {
-  const token = process.env.GITHUB_TOKEN;
+  const token = githubToken();
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',

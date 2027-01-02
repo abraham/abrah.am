@@ -4,7 +4,7 @@ Source for <https://abrah.am>, a single-page profile site built with [Astro](htt
 
 Recent Mastodon posts and project cards are fetched at build time and rendered to static HTML. Each project in `src/data/projects.ts` can combine a website, a Play Store listing, a GitHub Marketplace listing, a GitHub repo, an npm package, a pub.dev package, and a YouTube video into one card.
 
-Project cards are ranked by recency (35%, the last commit by a person), scope (40%, mostly the amount of code), and popularity (25%, stars, forks, and pub.dev likes), with archived and deprecated projects last; see `src/lib/sources/ranking.ts`. Give a project without a repo or package an `updated: 'YYYY-MM'` date. Set `GITHUB_TOKEN` when building locally, since GitHub's unauthenticated rate limit is too low to rank every project: `GITHUB_TOKEN="$(gh auth token)" npm run build`.
+Project cards are ranked by recency (35%, the last commit by a person), scope (40%, mostly the amount of code), and popularity (25%, stars, forks, and pub.dev likes), with archived and deprecated projects last; see `src/lib/sources/ranking.ts`. Give a project without a repo or package an `updated: 'YYYY-MM'` date. Local runs need a GitHub token, since the unauthenticated rate limit is too low to fetch every repo: without one, cards lose their stats and archived badges and are misranked. `GITHUB_TOKEN` is used if set, otherwise your [GitHub CLI](https://cli.github.com) login (`gh auth login`).
 
 Card preview images are committed to `src/assets/projects/` at 1200×630 (`.webp`, `.jpg`, or `.png`). Name each file after its project, lowercased with other characters replaced by `-` (`modern.css` is `modern-css.webp`). Projects without one get a placeholder in their language color.
 
