@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchGitHubRepo } from './github';
 
+// Keeps tests from reading the developer's real GitHub CLI login.
+vi.mock('node:child_process', () => ({ execFileSync: () => 'cli-token\n' }));
+
 const commit = (date: string, message: string, type = 'User') => ({
   author: { type },
   commit: { message, committer: { date } },
@@ -20,7 +23,20 @@ const repo = { full_name: 'abraham/example', stargazers_count: 2, forks_count: 1
 describe('fetchGitHubRepo', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     vi.restoreAllMocks();
+  });
+
+  it('authenticates with the GitHub CLI login when GITHUB_TOKEN is unset', async () => {
+    vi.stubEnv('GITHUB_TOKEN', '');
+    const fetch = stubApi({ '': repo, '/languages': {}, '/commits?per_page=100&page=1': [] });
+
+    await fetchGitHubRepo('abraham/local');
+
+    expect(fetch).toHaveBeenCalledWith(
+      'https://api.github.com/repos/abraham/local',
+      expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer cli-token' }) }),
+    );
   });
 
   it("dates a repo by a person's last commit, skipping bots and their merges", async () => {
