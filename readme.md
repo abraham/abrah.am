@@ -4,6 +4,8 @@ Source for <https://abrah.am>, a single-page profile site built with [Astro](htt
 
 Recent Mastodon posts and project cards are fetched at build time and rendered to static HTML. Each project in `src/data/projects.ts` can combine a website, a Play Store listing, a GitHub Marketplace listing, a GitHub repo, an npm package, a pub.dev package, and a YouTube video into one card.
 
+Card preview images are committed to `src/assets/projects/` at 1200×630 (`.webp`, `.jpg`, or `.png`). Name each file after its project, lowercased with other characters replaced by `-` (`modern.css` is `modern-css.webp`). Projects without one get a placeholder in their language color.
+
 ## Development
 
 ```sh

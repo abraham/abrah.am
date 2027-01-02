@@ -1,5 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { describe, expect, it } from 'vitest';
+import { projects } from '../data/projects';
+import { projectImages, projectSlug } from '../lib/project-images';
 import type { ProjectCard as Project } from '../lib/sources/projects';
 import ProjectCard from './ProjectCard.astro';
 
@@ -44,5 +46,32 @@ describe('ProjectCard', () => {
 
     expect(html).not.toContain('card__meta');
     expect(html).not.toContain('card__install');
+  });
+
+  const bare = { url: 'https://example.com/', links: [], archived: false, deprecated: false, fallback: false };
+
+  it('shows the preview image named after the project', async () => {
+    const html = await render({ ...bare, name: 'Teleporter' });
+
+    expect(html).toMatch(/<img[^>]*alt(="")?[^>]*class="card__image"|<img[^>]*class="card__image"/);
+    expect(html).not.toContain('<text');
+  });
+
+  it('draws a placeholder in the language color without a preview image', async () => {
+    const html = await render({ ...bare, name: 'No such project', language: 'Go' });
+
+    expect(html).not.toContain('<img');
+    expect(html).toMatch(/<text[^>]*>\s*No such project\s*<\/text>/);
+    expect(html).toContain('fill="#00add8"');
+    expect(html).not.toContain('style=');
+  });
+});
+
+describe('project images', () => {
+  it('belong to a project, so renames and typos are caught', () => {
+    const slugs = projects.map((project) => projectSlug(project.name));
+
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect([...projectImages.keys()].filter((slug) => !slugs.includes(slug))).toEqual([]);
   });
 });
