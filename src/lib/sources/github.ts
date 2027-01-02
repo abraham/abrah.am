@@ -9,8 +9,18 @@ export interface GitHubRepoCard {
   stars?: string;
   license?: string;
   archived: boolean;
-  /** True when the API couldn't be reached and only local data is shown. */
+  /** Ranking inputs, which aren't rendered. */
+  signals?: RepoSignals;
+  /** True when the API couldn't be reached and some data is missing. */
   fallback: boolean;
+}
+
+export interface RepoSignals {
+  stars: number;
+  forks: number;
+  codeBytes?: number;
+  /** Date of the last commit made by a person. */
+  updated?: string;
 }
 
 interface RepoResponse {
@@ -19,22 +29,70 @@ interface RepoResponse {
   description: string | null;
   language: string | null;
   stargazers_count: number;
+  forks_count: number;
   license: { spdx_id: string } | null;
   archived: boolean;
 }
 
-/** @param owner `owner/repo` */
-export async function fetchGitHubRepo(owner: string): Promise<GitHubRepoCard> {
+interface CommitResponse {
+  author: { type: string } | null;
+  commit: { message: string; committer: { date: string } };
+}
+
+/** How far back to look for a person's commit, in pages of 100. */
+const COMMIT_PAGES = 3;
+
+// Merging a dependency bot's pull request is upkeep, even though a person authors the merge commit.
+const BOT_MERGE = /^Merge pull request #\d+ from [^/\s]+\/(dependabot|renovate|greenkeeper)\//;
+
+type Get = <T>(path: string) => Promise<T>;
+
+async function fetchLastUpdate(get: Get): Promise<string | undefined> {
+  for (let page = 1; page <= COMMIT_PAGES; page++) {
+    const commits = await get<CommitResponse[]>(`/commits?per_page=100&page=${page}`);
+    const commit = commits.find((c) => c.author?.type !== 'Bot' && !BOT_MERGE.test(c.commit.message));
+    if (commit) return commit.commit.committer.date;
+    if (commits.length < 100) break;
+  }
+  return undefined;
+}
+
+const repos = new Map<string, Promise<GitHubRepoCard>>();
+
+/**
+ * Fetches each repo once, even when several projects share it.
+ * @param owner `owner/repo`
+ */
+export function fetchGitHubRepo(owner: string): Promise<GitHubRepoCard> {
+  const card = repos.get(owner) ?? loadGitHubRepo(owner);
+  repos.set(owner, card);
+  return card;
+}
+
+async function loadGitHubRepo(owner: string): Promise<GitHubRepoCard> {
   const token = process.env.GITHUB_TOKEN;
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+  const get: Get = (path) => fetchJson(`https://api.github.com/repos/${owner}${path}`, headers);
+  const warn = (error: unknown) => console.warn(`[github] ${owner}: ${error}`);
 
   try {
-    const repo = await fetchJson<RepoResponse>(`https://api.github.com/repos/${owner}`, headers);
+    const repo = await get<RepoResponse>('');
     const license = repo.license?.spdx_id;
+    const signals: RepoSignals = { stars: repo.stargazers_count, forks: repo.forks_count };
+    let fallback = false;
+    try {
+      const [languages, updated] = await Promise.all([get<Record<string, number>>('/languages'), fetchLastUpdate(get)]);
+      signals.codeBytes = Object.values(languages).reduce((total, bytes) => total + bytes, 0);
+      signals.updated = updated;
+    } catch (error) {
+      warn(error);
+      fallback = true;
+    }
+
     return {
       fullName: repo.full_name,
       url: repo.html_url,
@@ -45,10 +103,11 @@ export async function fetchGitHubRepo(owner: string): Promise<GitHubRepoCard> {
         : undefined,
       license: license && license !== 'NOASSERTION' ? license : undefined,
       archived: repo.archived,
-      fallback: false,
+      signals,
+      fallback,
     };
   } catch (error) {
-    console.warn(`[github] ${owner}: ${error}`);
+    warn(error);
     return { fullName: owner, url: `https://github.com/${owner}`, archived: false, fallback: true };
   }
 }

@@ -27,8 +27,11 @@ export interface Project {
   playStore?: string;
   /** GitHub Marketplace listing. */
   marketplace?: string;
+  /** Month of the last change (`YYYY-MM`), for ranking a project without a repo or package. */
+  updated?: string;
 }
 
+/** Cards are ranked by `src/lib/sources/ranking.ts`; this order only breaks ties. */
 export const projects: Project[] = [
   {
     name: 'LLM Kitchen',
@@ -41,6 +44,7 @@ export const projects: Project[] = [
     description: 'The purrfect Mastodon app for Android',
     url: 'https://meowstodon.app/',
     playStore: 'https://play.google.com/store/apps/details?id=app.meowstodon.meowstodon',
+    updated: '2027-01',
   },
   {
     name: 'Dieselpunk UI',
@@ -65,6 +69,7 @@ export const projects: Project[] = [
     name: 'factorio.blue',
     description: 'Factorio 2.0 blueprints, with maps and bills of materials',
     url: 'https://factorio.blue/',
+    updated: '2026-12',
   },
   {
     name: 'Petite Ink',
@@ -118,6 +123,7 @@ export const projects: Project[] = [
     name: 'Eggnog Reviews',
     description: 'Holiday drink, drunk',
     url: 'https://eggnog.reviews/',
+    updated: '2026-12',
   },
   {
     name: 'firebase-wif',
