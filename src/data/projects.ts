@@ -95,6 +95,10 @@ export const projects: Project[] = [
     github: 'abraham/teleporter',
   },
   {
+    name: 'Roam',
+    github: 'abraham/roam',
+  },
+  {
     name: 'modern.css',
     url: 'https://modern.ink/',
     github: 'abraham/modern.css',
