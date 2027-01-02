@@ -92,6 +92,7 @@ export const projects: Project[] = [
   {
     name: 'Teleporter',
     description: 'Install and update Android apps over USB with Advanced Protection on',
+    url: 'https://teleporter.studio/',
     github: 'abraham/teleporter',
   },
   {
@@ -171,6 +172,7 @@ export const projects: Project[] = [
   },
   {
     name: 'Hoverboard',
+    url: 'https://hoverboard-master.web.app/',
     github: 'gdg-x/hoverboard',
   },
   {
@@ -218,6 +220,7 @@ export const projects: Project[] = [
   },
   {
     name: 'abraham/twitteroauth',
+    url: 'https://twitteroauth.com/',
     github: 'abraham/twitteroauth',
   },
   {
